@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escalation Watcher Demo</title><style>
+body{margin:0;background:#edf0f6;color:#172747;font:17px system-ui}main{max-width:740px;margin:7vh auto;padding:24px}section,form{border-radius:14px;background:white;padding:22px;margin:16px 0}label{display:block;font-weight:650}textarea{box-sizing:border-box;display:block;width:100%;margin:10px 0;font:inherit;padding:10px}button{font:inherit;border:0;border-radius:7px;padding:8px 12px;background:#203974;color:white}li{margin:12px 0}li button{margin-left:10px}li p{margin:6px 0;color:#43516b}
+</style><main><h1>Escalation Watcher</h1><p>Operations queue · Fictional guest messages</p><form><label for="message">Simulate an incoming message</label><textarea id="message" required maxlength="300" placeholder="Example: The heater stopped working"></textarea><button>Route message</button></form><section><h2>Routing activity</h2><p id="status" role="status"></p><ol id="queue"></ol></section></main><script>
+const rules = [
+  ['Access issue', /locked out|door code|cannot get in/i],
+  ['Water leak', /water leak|burst pipe|flood/i],
+  ['Heating issue', /no heat|heater stopped|heating stopped/i]
+];
+const queue = document.querySelector('#queue');
+const message = document.querySelector('#message');
+const status = document.querySelector('#status');
+function route(text) {
+  const reason = rules.find(([, pattern]) => pattern.test(text))?.[0];
+  const item = document.createElement('li');
+  const label = document.createElement('strong');
+  label.textContent = reason ? 'Escalated · '+reason : 'Routine message';
+  item.append(label);
+  if (reason) {
+    const acknowledge = document.createElement('button');
+    acknowledge.type = 'button';
+    acknowledge.textContent = 'Acknowledge';
+    acknowledge.addEventListener('click', () => {
+      label.textContent = 'Acknowledged · '+reason;
+      acknowledge.remove();
+      status.textContent = 'Alert acknowledged.';
+    });
+    item.append(acknowledge);
+  }
+  const details = document.createElement('p');
+  details.textContent = text;
+  item.append(details);
+  queue.prepend(item);
+  status.textContent = reason ? 'Alert added to the queue.' : 'Message logged.';
+}
+document.querySelector('form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!message.value.trim()) return;
+  route(message.value.trim());
+  message.value = '';
+});
+route('The door code is not working.');
+route('Thanks for the directions!');
+</script></html>
